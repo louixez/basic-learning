@@ -1,0 +1,81 @@
+import json
+
+class BankAccount:
+    def __init__(self, Name, Balance=0):
+        self.name = Name
+        self.balance = Balance
+    def deposit(self, amount):
+        self.balance += amount
+        print(f"Deposited {amount}. New balance: {self.balance}")
+    def withdraw(self, amount):
+        if amount > self.balance:
+            print("❌ Not enough balance!")
+        else:
+            self.balance -= amount
+            print(f"Withdrew {amount}. Remaining balance: {self.balance}")
+    def show_balance(self):
+        print(f"💰 {self.name}'s balance: {self.balance}")
+
+def load_accounts():
+    try:
+        with open("accounts.json", "r") as file:
+            data = json.load(file)
+            return {name: BankAccount(name, bal) for name, bal in data.items()}
+    except FileNotFoundError:
+        return{}
+def save_accounts(accounts):
+    with open("accounts.json", "w") as file:
+        json.dump({name: acc.balance for name, acc in accounts.items()}, file)
+
+accounts = load_accounts()
+
+while True:
+    print("\n---Bank Accounts---")
+    print("1. Create Account")
+    print("2. Deposit")
+    print("3. Withdraw")
+    print("4. Show balance")
+    print("5. Exit")
+
+    choice = input("Choose an option: ")
+
+    if choice == "1":
+        name = input("Enter Account name: ")
+        if name in accounts:
+            print("⚠️ Name already exist!")
+        else:
+            accounts[name] = BankAccount(name)
+            print("✅ Account Created!")
+    elif choice == "2":
+        name = input("Enter Account name: ")
+        if name in accounts:
+            try:
+                amount = float(input("Enter amount: "))
+                accounts[name].deposit(amount)
+            except ValueError:
+                print("❌ Invalid Amount.")
+        else:
+            print("❌ Account not found.")
+    elif choice == "3":
+        name = input("Enter Account name: ")
+        if name in accounts:
+            try:
+                amount = float(input("Enter amount: "))
+                accounts[name].withdraw(amount)
+            except ValueError:
+                print("❌ Invalid Amount.")
+        else:
+            print("❌ Account not found.")
+    elif choice == "4":
+        name = input("Enter Account name: ")
+        if name in accounts:
+            accounts[name].show_balance()
+        else:
+            print("❌ Account not found.")
+    elif choice == "5":
+        save_accounts(accounts)
+        print("💾 Accounts saved. Goodbye!")
+        break
+    
+    else:
+        print("❌ Invalid Choice Try Again")
